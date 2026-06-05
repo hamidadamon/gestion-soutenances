@@ -106,7 +106,7 @@
             <div class="upload-ui" id="upload-ui">
               <span class="upload-icon">📄</span>
               <p class="upload-text">Glissez-déposez un nouveau PDF ou <label for="fichier_pdf" class="upload-link">parcourir</label></p>
-              <p class="upload-hint">PDF uniquement — max 10 Mo</p>
+              <p class="upload-hint">PDF uniquement — max 20 Mo</p>
             </div>
             <div class="upload-preview" id="upload-preview" style="display:none;">
               <span class="preview-icon">✅</span>

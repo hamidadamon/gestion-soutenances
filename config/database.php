@@ -4,10 +4,10 @@
 class Database {
     private static ?PDO $instance = null;
 
-    private static string $host     = 'localhost';
-    private static string $dbname   = 'gestion_soutenances';
-    private static string $user     = 'root';
-    private static string $password = '';
+private static string $host     = 'localhost';
+private static string $dbname   = 'gestion_soutenances';
+private static string $user     = 'root';
+private static string $password = '';
     private static string $charset  = 'utf8mb4';
 
     private function __construct() {}

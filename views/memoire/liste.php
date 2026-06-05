@@ -45,9 +45,9 @@
             <select name="professeur">
                 <option value="">Tous</option>
                 <?php foreach ($professeurs as $p): ?>
-                    <option value="<?= $p->id_utilisateur ?>"
-                        <?= ($filtres['professeur'] ?? '') == $p->id_utilisateur ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($p->nom . ' ' . $p->prenom) ?>
+                    <option value="<?= $p['id_utilisateur'] ?>"
+                        <?= ($filtres['professeur'] ?? '') == $p['id_utilisateur'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($p['nom'] . ' ' . $p['prenom']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>

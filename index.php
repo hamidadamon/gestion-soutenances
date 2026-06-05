@@ -28,6 +28,8 @@ $routes = [
         'login'       => ['AuthController',        'showLogin'],
         'doLogin'     => ['AuthController',        'login'],
         'logout'      => ['AuthController',        'logout'],
+	'register'    => ['AuthController', 'showRegister'],
+	'doRegister'  => ['AuthController', 'doRegister'],
     ],
     // Admin (DE / Service Tech)
     'admin' => [
@@ -36,6 +38,12 @@ $routes = [
         'doCreerCompte'   => ['UtilisateurController', 'creerCompte'],
         'importCsv'       => ['UtilisateurController', 'showImportCsv'],
         'doImportCsv'     => ['UtilisateurController', 'importCsv'],
+	'uploadMemoire'       => ['UtilisateurController', 'showUploadMemoire'],
+	'doUploadMemoire'     => ['UtilisateurController', 'doUploadMemoire'],
+	'inscriptions'        => ['UtilisateurController', 'inscriptions'],
+	'validerInscription'  => ['UtilisateurController', 'validerInscription'],
+	'rejeterInscription'  => ['UtilisateurController', 'rejeterInscription'],
+	'toggleValider' => ['UtilisateurController', 'toggleValider'],
     ],
     // Etudiant
     'etudiant' => [

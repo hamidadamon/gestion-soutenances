@@ -25,6 +25,15 @@
         <a href="?controller=admin&action=importCsv" class="btn btn-secondary">
             📂 Importer CSV
         </a>
+	<a href="?controller=admin&action=uploadMemoire" class="btn btn-secondary">
+    	    📤 Uploader un mémoire
+	</a>
+<?php if ($nbEnAttente > 0): ?>
+<a href="?controller=admin&action=inscriptions" class="btn btn-secondary">
+    👤 Inscriptions en attente (<?= $nbEnAttente ?>)
+</a>
+<?php endif; ?>
+	
     </div>
 </div>
 
@@ -34,6 +43,7 @@
     <?php if (empty($etudiants)): ?>
         <p style="color:#888;">Aucun étudiant enregistré.</p>
     <?php else: ?>
+        <div class="table-wrapper">
         <table class="table">
             <thead>
                 <tr>
@@ -57,7 +67,7 @@
                 </tr>
                 <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
     <?php endif; ?>
 </div>
 
@@ -67,7 +77,8 @@
     <?php if (empty($professeurs)): ?>
         <p style="color:#888;">Aucun professeur enregistré.</p>
     <?php else: ?>
-        <table class="table">
+        <div class="table-wrapper">
+	<table class="table">
             <thead>
                 <tr>
                     <th>Nom</th>
@@ -84,17 +95,26 @@
                     <td><?= htmlspecialchars($p['prenom']) ?></td>
                     <td><?= htmlspecialchars($p['email']) ?></td>
                     <td><?= htmlspecialchars($p['specialite']) ?></td>
-                    <td>
-                        <?php if ($p['peut_valider']): ?>
-                            <span class="badge badge-success">Oui (Président)</span>
-                        <?php else: ?>
-                            <span class="badge badge-warning">Non</span>
-                        <?php endif; ?>
-                    </td>
+		    <td>
+    			<form method="POST" action="?controller=admin&action=toggleValider" style="display:inline;">
+        			<input type="hidden" name="id_professeur" value="<?= $p['id_utilisateur'] ?>">
+        			<?php if ($p['peut_valider']): ?>
+            			<button type="submit" class="badge badge-success" style="border:none; cursor:pointer;"
+                    onclick="return confirm('Retirer le droit de validation ?')">
+                ✅ Oui (Président)
+            			</button>
+        			<?php else: ?>
+            			<button type="submit" class="badge badge-warning" style="border:none; cursor:pointer;"
+                    onclick="return confirm('Autoriser ce professeur à valider ?')">
+                ❌ Non
+            				</button>
+        			<?php endif; ?>
+    			</form>
+		    </td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
     <?php endif; ?>
 </div>
 

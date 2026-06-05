@@ -7,15 +7,6 @@ class ProfesseurService {
     // Valider un mémoire
     // ----------------------------------------------------------------
     public function valider(int $idProfesseur, int $idMemoire): array {
-        // 1. Vérifier que le professeur peut valider
-        $professeur = Professeur::findById($idProfesseur);
-        if ($professeur === null || !$professeur->peut_valider) {
-            return [
-                'success' => false,
-                'message' => 'Vous n\'êtes pas autorisé à valider ce mémoire.'
-            ];
-        }
-
         // 2. Vérifier que le mémoire existe et lui appartient
         $memoire = Memoire::findById($idMemoire);
         if ($memoire === null) {

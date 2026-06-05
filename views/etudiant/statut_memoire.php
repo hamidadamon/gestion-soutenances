@@ -33,9 +33,8 @@ $activeStep = match($statut) {
   <div class="page-header">
     <div>
       <h1 class="page-title">Suivi de mon mémoire</h1>
-      <p class="page-sub">Consultez l'état d'avancement de votre mémoire en temps réel.</p>
+      <p class="page-sub">Consultez l'état d'avancement de votre mémoire en temps réel.</p></br>
     </div>
-    <a href="?controller=etudiant&action=dashboard" class="btn btn-outline">← Tableau de bord</a>
   </div>
 
   <?php if (!$memoire): ?>
@@ -92,36 +91,35 @@ $activeStep = match($statut) {
           </div>
         <?php endforeach; ?>
       </div>
-    </div>
-
+    </div> </br>
+   
     <!-- Infos mémoire -->
     <div class="card mt-4">
-      <div class="card-header"><h2 class="card-title">📄 Détails du mémoire</h2></div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div class="card-header"><h2 class="card-title">📄 Détails du mémoire</h2></div>
+	<a href="?controller=etudiant&action=dashboard" class="btn btn-secondary" style="font-size:13px; padding:6px 14px;">
+           ← Tableau de bord    
+        </a>
+    </div>
       <div class="card-body">
-        <div class="detail-grid">
-          <div class="detail-group">
-            <label>Titre</label>
-            <p><?= htmlspecialchars($memoire->titre) ?></p>
-          </div>
-          <div class="detail-group">
-            <label>Année</label>
-            <p><?= htmlspecialchars($memoire->annee) ?></p>
-          </div>
-          <div class="detail-group">
-            <label>Déposé le</label>
-            <p><?= date('d/m/Y à H:i', strtotime($memoire->date_depot)) ?></p>
-          </div>
-          <?php if ($memoire->statut_validation): ?>
-          <div class="detail-group">
-            <label><?= $statut === 'accepte' ? 'Validé le' : 'Décision le' ?></label>
-            <p><?= $memoire->date_validation ? date('d/m/Y à H:i', strtotime($memoire->date_validation)) : '—' ?></p>
-          </div>
-          <?php endif; ?>
-          <div class="detail-group span-2">
-            <label>Résumé</label>
-            <p><?= nl2br(htmlspecialchars($memoire->resume)) ?></p>
-          </div>
-        </div>
+        <div style="display:grid; grid-template-columns:150px 1fr; gap:10px 20px; font-size:14px; margin-top:12px;">
+    <span style="color:#888; font-weight:600;">Titre</span>
+    <span><?= htmlspecialchars($memoire->titre) ?></span>
+
+    <span style="color:#888; font-weight:600;">Année</span>
+    <span><?= $memoire->annee ?></span>
+
+    <span style="color:#888; font-weight:600;">Déposé le</span>
+    <span><?= date('d/m/Y à H:i', strtotime($memoire->date_depot)) ?></span>
+
+    <?php if ($memoire->date_validation): ?>
+    <span style="color:#888; font-weight:600;">Validé le</span>
+    <span><?= date('d/m/Y à H:i', strtotime($memoire->date_validation)) ?></span>
+    <?php endif; ?>
+
+    <span style="color:#888; font-weight:600;">Résumé</span>
+    <span><?= nl2br(htmlspecialchars($memoire->resume)) ?></span>
+</div>
 
         <?php if ($statut === 'refuse' && !empty($memoire->avis_refus)): ?>
           <div class="alert alert-danger mt-3">
@@ -160,11 +158,11 @@ $activeStep = match($statut) {
 .status-body h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
 .status-body p  { font-size: 13px; color: #94a3b8; }
 .btn-light {
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  background: #6c7a7b; border: 1px solid rgba(255,255,255,.15);
   color: #e2e8f0; padding: 9px 18px; border-radius: 8px;
   font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
-.btn-light:hover { background: rgba(255,255,255,.14); }
+.btn-light:hover { opacity: 0.8; color: #fff;}
 
 /* ── Timeline ── */
 .timeline-section { background: #0e1219; border: 1px solid #1f2937; border-radius: 12px; padding: 24px 28px; }

@@ -8,6 +8,7 @@ class Utilisateur {
     public string  $email          = '';
     public string  $mot_de_passe   = '';
     public string  $role           = '';
+    public string  $statut         = 'actif';
 
     private static string $table = 'utilisateur';
 
@@ -29,6 +30,7 @@ class Utilisateur {
         $u->email          = $row['email'];
         $u->mot_de_passe   = $row['mot_de_passe'];
         $u->role           = $row['role'];
+	$u->statut = $row['statut'] ?? 'actif';
 
         return $u;
     }

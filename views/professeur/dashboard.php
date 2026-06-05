@@ -57,62 +57,55 @@
             <?= nl2br(htmlspecialchars($m->resume)) ?>
         </div>
 
-        <!-- Lien PDF -->
-        <div style="margin-bottom:16px;">
-            <a href="/gestion_soutenances/uploads/memoires/<?= htmlspecialchars($m->fichier_pdf) ?>"
+        <!-- Actions : les 3 sur la même ligne -->
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+
+            <!-- Consulter le PDF -->
+            <a href="'./uploads/memoires/<?= htmlspecialchars($m->fichier_pdf) ?>"
                target="_blank"
                class="btn btn-secondary"
-               style="font-size:13px; padding:6px 14px;">
+               style="font-size:13px; padding:11px 14px;">
                 📄 Consulter le PDF
             </a>
-        </div>
 
-        <!-- Actions -->
-        <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;">
-
-            <!-- Bouton Valider -->
+            <!-- Valider -->
             <form method="POST" action="?controller=professeur&action=valider"
                   onsubmit="return confirm('Confirmer la validation de ce mémoire ?')">
                 <input type="hidden" name="id_memoire" value="<?= $m->id_memoire ?>">
-                <button type="submit" class="btn btn-success">
-                    ✅ Valider
-                </button>
+                <button type="submit" class="btn btn-success">✅ Valider</button>
             </form>
 
-            <!-- Formulaire Refuser -->
-            <div style="flex:1; min-width:260px;">
-                <button type="button"
-                        class="btn btn-danger"
-                        onclick="toggleRefus(<?= $m->id_memoire ?>)">
-                    ❌ Refuser
-                </button>
-
-                <div id="refus-<?= $m->id_memoire ?>"
-                     style="display:none; margin-top:12px;">
-                    <form method="POST" action="?controller=professeur&action=refuser">
-                        <input type="hidden" name="id_memoire" value="<?= $m->id_memoire ?>">
-                        <div class="form-group" style="margin-bottom:10px;">
-                            <label style="font-size:13px;">Motif du refus * (obligatoire)</label>
-                            <textarea name="avis_refus" rows="3"
-                                      placeholder="Expliquez les corrections à apporter..."
-                                      required
-                                      style="font-size:13px;"></textarea>
-                        </div>
-                        <div style="display:flex; gap:10px;">
-                            <button type="submit" class="btn btn-danger"
-                                    onclick="return confirm('Confirmer le refus ?')">
-                                Confirmer le refus
-                            </button>
-                            <button type="button" class="btn btn-secondary"
-                                    onclick="toggleRefus(<?= $m->id_memoire ?>)">
-                                Annuler
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+            <!-- Refuser -->
+            <button type="button" class="btn btn-danger"
+                    onclick="toggleRefus(<?= $m->id_memoire ?>)">
+                ❌ Refuser
+            </button>
 
         </div>
+
+        <!-- Formulaire refus (caché) -->
+        <div id="refus-<?= $m->id_memoire ?>" style="display:none; margin-top:12px;">
+            <form method="POST" action="?controller=professeur&action=refuser">
+                <input type="hidden" name="id_memoire" value="<?= $m->id_memoire ?>">
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label style="font-size:13px;">Motif du refus * (obligatoire)</label>
+                    <textarea name="avis_refus" rows="3"
+                              placeholder="Expliquez les corrections à apporter..."
+                              required style="font-size:13px;"></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn btn-danger"
+                            onclick="return confirm('Confirmer le refus ?')">
+                        Confirmer le refus
+                    </button>
+                    <button type="button" class="btn btn-secondary"
+                            onclick="toggleRefus(<?= $m->id_memoire ?>)">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+
     </div>
     <?php endforeach; ?>
 

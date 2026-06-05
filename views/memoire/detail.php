@@ -12,10 +12,37 @@
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
         <div style="flex:1;">
             <h2 style="margin-bottom:10px;"><?= htmlspecialchars($memoire->titre) ?></h2>
+            <div style="font-size:13px; color:#777; margin-bottom:8px; line-height:2;">
+                👨‍🎓 <strong>Auteur :</strong>
+                <?php
+                if (!empty($memoire->nom)) {
+                    echo htmlspecialchars($memoire->nom . ' ' . $memoire->prenom);
+                } elseif (!empty($memoire->auteur_nom)) {
+                    echo htmlspecialchars($memoire->auteur_nom);
+                } else {
+                    echo 'Inconnu';
+                }
+                ?>
+                &nbsp;|&nbsp; 👨‍🏫 <strong>Président du jury :</strong>
+                <?php
+                if (!empty($memoire->president_nom)) {
+                    echo htmlspecialchars($memoire->president_nom . ' ' . $memoire->president_prenom);
+                } elseif (!empty($memoire->jury_nom)) {
+                    echo htmlspecialchars($memoire->jury_nom);
+                } else {
+                    echo '—';
+                }
+                ?>
+            </div>
             <div style="font-size:13px; color:#777; margin-bottom:14px; line-height:2;">
-                👤 <strong><?= htmlspecialchars($memoire->nom ?? '') . ' ' . htmlspecialchars($memoire->prenom ?? '') ?></strong>
-                &nbsp;|&nbsp; 📅 <?= $memoire->annee ?>
+                📅 <?= $memoire->annee ?>
                 &nbsp;|&nbsp; ✅ Validé le <?= $memoire->date_validation ?>
+                <?php if (!empty($memoire->nom_filiere)): ?>
+                    &nbsp;|&nbsp; 🎓 <?= htmlspecialchars($memoire->nom_filiere) ?>
+                <?php endif; ?>
+                <?php if (!empty($memoire->nom_centre)): ?>
+                    &nbsp;|&nbsp; 📍 <?= htmlspecialchars($memoire->nom_centre) ?>
+                <?php endif; ?>
             </div>
             <div style="font-size:14px; color:#555; line-height:1.8; margin-bottom:16px;">
                 <?= nl2br(htmlspecialchars($memoire->resume)) ?>
@@ -39,21 +66,25 @@
     </div>
 </div>
 
-<!-- Visionneuse PDF (sans téléchargement) -->
+<!-- Visionneuse PDF (iframe native) -->
 <div class="card">
     <h2>📄 Consulter le mémoire</h2>
-    <div style="position:relative;">
-        <!-- Overlay pour bloquer clic droit sur le PDF -->
-        <div style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:10;"
-             oncontextmenu="return false;"></div>
+
+    <?php
+    $cheminPdf = '/gestion_soutenances/uploads/memoires/' . basename($memoire->fichier_pdf);
+    ?>
+
+    <div style="border:1px solid #dde3f0; border-radius:4px; overflow:hidden;"
+         oncontextmenu="return false;">
         <iframe
-            src="/gestion_soutenances/uploads/memoires/<?= basename($memoire->fichier_pdf) ?>"
+            src="<?= $cheminPdf ?>"
             width="100%"
-            height="700px"
-            style="border:1px solid #dde3f0; border-radius:4px;"
+            height="720px"
+            style="display:block; border:none;"
             oncontextmenu="return false;">
         </iframe>
     </div>
+
     <p style="font-size:12px; color:#aaa; margin-top:8px; text-align:center;">
         ⚠️ Le téléchargement de ce document n'est pas autorisé.
     </p>
@@ -63,7 +94,6 @@
 <div class="card">
     <h2>💬 Commentaires (<?= count($commentaires) ?>)</h2>
 
-    <!-- Formulaire ajout commentaire -->
     <form method="POST" action="?controller=memoire&action=commenter" style="margin-bottom:24px;">
         <input type="hidden" name="id_memoire" value="<?= $memoire->id_memoire ?>">
         <div class="form-group">
@@ -75,10 +105,8 @@
         <button type="submit" class="btn btn-primary">Publier</button>
     </form>
 
-    <!-- Liste commentaires -->
     <?php if (empty($commentaires)): ?>
         <p style="color:#aaa; font-size:14px;">Aucun commentaire pour l'instant.</p>
-
     <?php else: ?>
         <?php foreach ($commentaires as $c): ?>
         <div style="padding:14px 0; border-bottom:1px solid #f0f0f0;">
@@ -94,8 +122,6 @@
                         <?= nl2br(htmlspecialchars($c['contenu'])) ?>
                     </div>
                 </div>
-
-                <!-- Suppression : auteur ou admin -->
                 <?php
                 $estAuteur = $c['id_utilisateur'] == $_SESSION['id_utilisateur'];
                 $estAdmin  = $_SESSION['role'] === 'admin';
@@ -119,34 +145,30 @@
     <?php endif; ?>
 </div>
 
-<!-- Retour -->
 <div style="margin-bottom:40px;">
     <a href="?controller=memoire&action=liste" class="btn btn-secondary">← Retour à la liste</a>
 </div>
 
-<!-- Like AJAX (optionnel) -->
+<!-- Like AJAX -->
 <script>
+document.addEventListener('contextmenu', e => e.preventDefault());
+
 document.getElementById('form-like').addEventListener('submit', function(e) {
     e.preventDefault();
-    const formData = new FormData(this);
     fetch('?controller=memoire&action=like', {
         method: 'POST',
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        body: formData
+        body: new FormData(this)
     })
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            document.getElementById('btn-like').textContent = data.action === 'like' ? '❤️' : '🤍';
+            document.getElementById('btn-like').textContent =
+                data.action === 'like' ? '❤️' : '🤍';
             document.getElementById('nb-likes').textContent = data.total;
         }
     })
-    .catch(() => { this.submit(); }); // Fallback si AJAX échoue
-});
-
-// Bloquer clic droit sur toute la page
-document.addEventListener('contextmenu', function(e) {
-    if (e.target.tagName === 'IFRAME') e.preventDefault();
+    .catch(() => this.submit());
 });
 </script>
 

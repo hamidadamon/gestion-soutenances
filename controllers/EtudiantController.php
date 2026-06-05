@@ -30,6 +30,7 @@ class EtudiantController {
             $memoire = Memoire::findByEtudiant($etudiant->id_etudiant);
         }
 
+	$_SESSION['statut_memoire'] = $memoire ? $memoire->statut_validation : null;
         require __DIR__ . '/../views/etudiant/dashboard.php';
     }
 

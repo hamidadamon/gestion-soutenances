@@ -43,7 +43,8 @@
         La première ligne doit être l'en-tête. Séparateur : virgule <code>,</code>
     </p>
 
-    <table class="table">
+    <div class="table-wrapper">
+	<table class="table">
         <thead>
             <tr>
                 <th>#</th><th>Colonne</th><th>Obligatoire</th><th>Exemple</th>
@@ -62,6 +63,7 @@
             <tr><td>10</td><td>peut_valider</td><td>Si professeur</td><td>oui / non</td></tr>
         </tbody>
     </table>
+	</div>
 
     <div style="margin-top:16px;">
         <p style="font-size:13px; font-weight:600; margin-bottom:6px;">Exemple de fichier :</p>

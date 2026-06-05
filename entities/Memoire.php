@@ -11,26 +11,31 @@ class Memoire {
     public ?string $avis_refus        = null;
     public ?string $date_depot        = null;
     public ?string $date_validation   = null;
-    public int     $id_etudiant       = 0;
+    public ?int    $id_etudiant       = null;
+    // Champs anciens mémoires sans compte
+    public ?string $auteur_nom        = null;
+    public ?string $jury_nom          = null;
+    // Champs joints
+    public string  $nom               = '';
+    public string  $prenom            = '';
+    public string  $nom_filiere       = '';
+    public string  $nom_centre        = '';
+    public string  $president_nom     = '';
+    public string  $president_prenom  = '';
 
     private static string $table = 'memoire';
 
-    // ----------------------------------------------------------------
-    // Insérer un mémoire (premier dépôt)
-    // ----------------------------------------------------------------
     public function insert(): bool {
         $pdo  = Database::getInstance();
         $stmt = $pdo->prepare("
             INSERT INTO " . self::$table . "
-                (titre, resume, fichier_pdf, annee, statut_validation, id_etudiant)
-            VALUES (?, ?, ?, ?, 'en_attente', ?)
+                (titre, resume, fichier_pdf, annee, statut_validation,
+                 id_etudiant, auteur_nom, jury_nom)
+            VALUES (?, ?, ?, ?, 'en_attente', ?, ?, ?)
         ");
         $result = $stmt->execute([
-            $this->titre,
-            $this->resume,
-            $this->fichier_pdf,
-            $this->annee,
-            $this->id_etudiant,
+            $this->titre, $this->resume, $this->fichier_pdf, $this->annee,
+            $this->id_etudiant, $this->auteur_nom, $this->jury_nom,
         ]);
         if ($result) {
             $this->id_memoire = (int) $pdo->lastInsertId();
@@ -38,9 +43,23 @@ class Memoire {
         return $result;
     }
 
-    // ----------------------------------------------------------------
-    // Mettre à jour (re-soumission) — remet en attente
-    // ----------------------------------------------------------------
+    // Insert pour anciens mémoires (directement accepté)
+    public static function insertArchive(array $data): bool {
+        $pdo  = Database::getInstance();
+        $stmt = $pdo->prepare("
+            INSERT INTO " . self::$table . "
+                (titre, resume, fichier_pdf, annee, statut_validation,
+                 date_validation, id_etudiant, auteur_nom, jury_nom)
+            VALUES (?, ?, ?, ?, 'accepte', NOW(), ?, ?, ?)
+        ");
+        return $stmt->execute([
+            $data['titre'], $data['resume'], $data['fichier_pdf'], $data['annee'],
+            $data['id_etudiant'] ?? null,
+            $data['auteur_nom']  ?? null,
+            $data['jury_nom']    ?? null,
+        ]);
+    }
+
     public function update(): bool {
         $pdo  = Database::getInstance();
         $stmt = $pdo->prepare("
@@ -56,18 +75,11 @@ class Memoire {
             WHERE id_memoire = ? AND id_etudiant = ?
         ");
         return $stmt->execute([
-            $this->titre,
-            $this->resume,
-            $this->fichier_pdf,
-            $this->annee,
-            $this->id_memoire,
-            $this->id_etudiant,
+            $this->titre, $this->resume, $this->fichier_pdf, $this->annee,
+            $this->id_memoire, $this->id_etudiant,
         ]);
     }
 
-    // ----------------------------------------------------------------
-    // Valider un mémoire (statut → accepte)
-    // ----------------------------------------------------------------
     public static function valider(int $id): bool {
         $pdo  = Database::getInstance();
         $stmt = $pdo->prepare("
@@ -80,9 +92,6 @@ class Memoire {
         return $stmt->execute([$id]);
     }
 
-    // ----------------------------------------------------------------
-    // Refuser un mémoire (statut → refuse)
-    // ----------------------------------------------------------------
     public static function refuser(int $id, string $avis): bool {
         $pdo  = Database::getInstance();
         $stmt = $pdo->prepare("
@@ -95,14 +104,17 @@ class Memoire {
         return $stmt->execute([$avis, $id]);
     }
 
-    // ----------------------------------------------------------------
-    // Trouver par ID étudiant (un seul mémoire par étudiant en V1)
-    // ----------------------------------------------------------------
     public static function findByEtudiant(int $idEtudiant): ?self {
         $pdo  = Database::getInstance();
         $stmt = $pdo->prepare("
-            SELECT * FROM " . self::$table . "
-            WHERE id_etudiant = ?
+            SELECT m.*,
+                   u.nom     AS president_nom,
+                   u.prenom  AS president_prenom
+            FROM " . self::$table . " m
+            LEFT JOIN participer_jury pj ON pj.id_memoire   = m.id_memoire
+                                        AND pj.role_jury    = 'president'
+            LEFT JOIN utilisateur     u  ON u.id_utilisateur = pj.id_professeur
+            WHERE m.id_etudiant = ?
             LIMIT 1
         ");
         $stmt->execute([$idEtudiant]);
@@ -111,13 +123,25 @@ class Memoire {
         return self::hydrate($row);
     }
 
-    // ----------------------------------------------------------------
-    // Trouver par ID
-    // ----------------------------------------------------------------
     public static function findById(int $id): ?self {
         $pdo  = Database::getInstance();
         $stmt = $pdo->prepare("
-            SELECT * FROM " . self::$table . " WHERE id_memoire = ?
+            SELECT m.*,
+                   COALESCE(u.nom, m.auteur_nom, '')       AS nom,
+                   COALESCE(u.prenom, '', '')               AS prenom,
+                   COALESCE(f.nom_filiere, '')              AS nom_filiere,
+                   COALESCE(c.nom_centre, '')               AS nom_centre,
+                   COALESCE(up.nom, m.jury_nom, '')         AS president_nom,
+                   COALESCE(up.prenom, '', '')              AS president_prenom
+            FROM " . self::$table . " m
+            LEFT JOIN etudiant        e  ON e.id_etudiant    = m.id_etudiant
+            LEFT JOIN utilisateur     u  ON u.id_utilisateur = e.id_etudiant
+            LEFT JOIN filiere         f  ON f.id_filiere     = e.id_filiere
+            LEFT JOIN centre          c  ON c.id_centre      = e.id_centre
+            LEFT JOIN participer_jury pj ON pj.id_memoire    = m.id_memoire
+                                        AND pj.role_jury     = 'president'
+            LEFT JOIN utilisateur     up ON up.id_utilisateur = pj.id_professeur
+            WHERE m.id_memoire = ?
         ");
         $stmt->execute([$id]);
         $row = $stmt->fetch();
@@ -125,19 +149,19 @@ class Memoire {
         return self::hydrate($row);
     }
 
-    // ----------------------------------------------------------------
-    // Mémoires publics (acceptés) avec filtres
-    // ----------------------------------------------------------------
     public static function findEnLigne(array $filtres = []): array {
         $pdo    = Database::getInstance();
         $sql    = "
-            SELECT m.*, u.nom, u.prenom,
-                   f.nom_filiere, c.nom_centre
+            SELECT m.*,
+                   COALESCE(u.nom, m.auteur_nom, '')  AS nom,
+                   COALESCE(u.prenom, '', '')          AS prenom,
+                   COALESCE(f.nom_filiere, '')         AS nom_filiere,
+                   COALESCE(c.nom_centre, '')          AS nom_centre
             FROM " . self::$table . " m
-            JOIN etudiant    e ON e.id_etudiant    = m.id_etudiant
-            JOIN utilisateur u ON u.id_utilisateur = e.id_etudiant
-            JOIN filiere     f ON f.id_filiere     = e.id_filiere
-            JOIN centre      c ON c.id_centre      = e.id_centre
+            LEFT JOIN etudiant    e  ON e.id_etudiant    = m.id_etudiant
+            LEFT JOIN utilisateur u  ON u.id_utilisateur = e.id_etudiant
+            LEFT JOIN filiere     f  ON f.id_filiere     = e.id_filiere
+            LEFT JOIN centre      c  ON c.id_centre      = e.id_centre
             WHERE m.statut_validation = 'accepte'
         ";
         $params = [];
@@ -175,9 +199,6 @@ class Memoire {
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
 
-    // ----------------------------------------------------------------
-    // Mémoires en attente pour un professeur donné
-    // ----------------------------------------------------------------
     public static function findEnAttenteParProfesseur(int $idProfesseur): array {
         $pdo  = Database::getInstance();
         $stmt = $pdo->prepare("
@@ -197,21 +218,40 @@ class Memoire {
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
 
-    // ----------------------------------------------------------------
-    // Hydrater un objet Memoire depuis un tableau
-    // ----------------------------------------------------------------
+    public static function findTous(): array {
+        $pdo  = Database::getInstance();
+        $stmt = $pdo->query("
+            SELECT m.*,
+                   COALESCE(u.nom, m.auteur_nom, '') AS nom,
+                   COALESCE(u.prenom, '', '')         AS prenom
+            FROM " . self::$table . " m
+            LEFT JOIN etudiant    e ON e.id_etudiant    = m.id_etudiant
+            LEFT JOIN utilisateur u ON u.id_utilisateur = e.id_etudiant
+            ORDER BY m.date_depot DESC
+        ");
+        return $stmt->fetchAll(PDO::FETCH_OBJ);
+    }
+
     private static function hydrate(array $row): self {
-        $m                   = new self();
+        $m                    = new self();
         $m->id_memoire        = (int) $row['id_memoire'];
         $m->titre             = $row['titre'];
         $m->resume            = $row['resume'];
         $m->fichier_pdf       = $row['fichier_pdf'];
         $m->annee             = (int) $row['annee'];
         $m->statut_validation = $row['statut_validation'];
-        $m->avis_refus        = $row['avis_refus'];
-        $m->date_depot        = $row['date_depot'];
-        $m->date_validation   = $row['date_validation'];
-        $m->id_etudiant       = (int) $row['id_etudiant'];
+        $m->avis_refus        = $row['avis_refus']      ?? null;
+        $m->date_depot        = $row['date_depot']       ?? null;
+        $m->date_validation   = $row['date_validation']  ?? null;
+        $m->id_etudiant       = isset($row['id_etudiant']) ? (int) $row['id_etudiant'] : null;
+        $m->auteur_nom        = $row['auteur_nom']       ?? null;
+        $m->jury_nom          = $row['jury_nom']         ?? null;
+        $m->nom               = $row['nom']              ?? '';
+        $m->prenom            = $row['prenom']           ?? '';
+        $m->nom_filiere       = $row['nom_filiere']      ?? '';
+        $m->nom_centre        = $row['nom_centre']       ?? '';
+        $m->president_nom     = $row['president_nom']    ?? '';
+        $m->president_prenom  = $row['president_prenom'] ?? '';
         return $m;
     }
 }

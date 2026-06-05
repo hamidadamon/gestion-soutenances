@@ -41,6 +41,14 @@ class AuthService {
             ];
         }
 
+	// 3b. Vérifier le statut du compte
+	if ($utilisateur->statut === 'en_attente') {
+    		return ['success' => false, 'message' => 'Votre compte est en attente de validation par un administrateur.'];
+	}
+	if ($utilisateur->statut === 'rejete') {
+    		return ['success' => false, 'message' => 'Votre demande d\'inscription a été rejetée.'];
+	}
+
         // 4. Créer la session
         $_SESSION['id_utilisateur'] = $utilisateur->id_utilisateur;
         $_SESSION['nom']            = $utilisateur->nom . ' ' . $utilisateur->prenom;

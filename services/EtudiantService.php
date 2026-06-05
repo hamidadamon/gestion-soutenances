@@ -1,6 +1,12 @@
 <?php
 require_once __DIR__ . '/../entities/Memoire.php';
-
+// Vérifier si post_max_size a été dépassé
+if (empty($_POST) && !empty($_SERVER['CONTENT_LENGTH'])) {
+    return [
+        'success' => false,
+        'message' => 'Le fichier est trop volumineux. Limite : 50 Mo maximum.'
+    ];
+}
 class EtudiantService {
 
     private PDO $pdo;
@@ -166,8 +172,8 @@ class EtudiantService {
         if ($fichier['error'] !== UPLOAD_ERR_OK) {
             return ['success' => false, 'message' => "Erreur lors de l'upload du fichier."];
         }
-        if ($fichier['size'] > 10 * 1024 * 1024) {
-            return ['success' => false, 'message' => 'Fichier trop volumineux (max 10 Mo).'];
+        if ($fichier['size'] > 20 * 1024 * 1024) {
+            return ['success' => false, 'message' => 'Fichier trop volumineux (max 20 Mo).'];
         }
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mime  = $finfo->file($fichier['tmp_name']);
